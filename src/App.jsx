@@ -1,81 +1,153 @@
-// FILE: src/App.jsx
-import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUp } from "lucide-react";
-import Navbar      from "./components/Navbar";
-import Hero        from "./components/Hero";
-import About       from "./components/About";
-import Experience  from "./components/Experience";
-import Achievements from "./components/Achievements";
-import Projects    from "./components/Projects";
-import Skills      from "./components/Skills";
-import Leadership  from "./components/Leadership";
-import Education   from "./components/Education";
-import Contact     from "./components/Contact";
+import { useEffect, useState } from "react";
+import Cursor from "./components/ui/Cursor";
+import Preloader from "./components/ui/Preloader";
+import ScrollProgress from "./components/ui/ScrollProgress";
+import Navbar from "./components/sections/Navbar";
+import Hero from "./components/sections/Hero";
+import Marquee from "./components/sections/Marquee";
+import About from "./components/sections/About";
+import Services from "./components/sections/Services";
+import Experience from "./components/sections/Experience";
+import DevOps from "./components/sections/DevOps";
+import Projects from "./components/sections/Projects";
+import Skills from "./components/sections/Skills";
+import Impact from "./components/sections/Impact";
+import Process from "./components/sections/Process";
+import Education from "./components/sections/Education";
+import Contact from "./components/sections/Contact";
+import Footer from "./components/sections/Footer";
+import { gsap, ScrollTrigger, useGSAP } from "./lib/gsap";
+import { destroyLenis, initLenis, startScroll, stopScroll } from "./lib/lenis";
+import { EASE_IN } from "./lib/theme";
+import useIsTouch from "./hooks/useIsTouch";
+import useReducedMotion from "./hooks/useReducedMotion";
+
+const SEEN_KEY = "seenPreloader";
+
+// sessionStorage can throw (private mode, blocked storage): treat that as "not seen".
+function hasSeenPreloader() {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function markPreloaderSeen() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    /* ignore */
+  }
+}
 
 export default function App() {
-  const [dark, setDark]               = useState(true);
-  const [showTop, setShowTop]         = useState(false);
-  const [activeSection, setActiveSection] = useState("hero");
+  const reduced = useReducedMotion();
+  const touch = useIsTouch();
+  // The preloader plays once per session, and never with reduced motion.
+  const [skipPreloader] = useState(() => reduced || hasSeenPreloader());
+  const [introReady, setIntroReady] = useState(skipPreloader);
+  const [preloaderDone, setPreloaderDone] = useState(skipPreloader);
+  const showPreloader = !reduced && !preloaderDone;
 
+  // Always start at the top so the intro is seen.
   useEffect(() => {
-    const onScroll = () => setShowTop(window.scrollY > 300);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
   }, []);
 
+  // Smooth scrolling: desktop pointers only, and off with reduced motion.
   useEffect(() => {
-    const ids = ["hero","about","experience","achievements","projects","skills","leadership","education","contact"];
-    const obs = ids.map((id) => {
-      const el = document.getElementById(id);
-      if (!el) return null;
-      const o = new IntersectionObserver(
-        ([e]) => { if (e.isIntersecting) setActiveSection(id); },
-        { rootMargin: "-40% 0px -50% 0px" }
-      );
-      o.observe(el);
-      return o;
-    });
-    return () => obs.forEach((o) => o?.disconnect());
+    if (reduced || touch) return;
+    initLenis();
+    return () => destroyLenis();
+  }, [reduced, touch]);
+
+  // Scrolling is locked while the preloader is on screen.
+  useEffect(() => {
+    if (showPreloader) {
+      stopScroll();
+      document.documentElement.style.overflow = "hidden";
+    } else {
+      startScroll();
+      document.documentElement.style.overflow = "";
+    }
+    return () => {
+      document.documentElement.style.overflow = "";
+    };
+  }, [showPreloader, reduced, touch]);
+
+  useEffect(() => {
+    if (reduced) {
+      setIntroReady(true);
+      setPreloaderDone(true);
+    }
+  }, [reduced]);
+
+  // One shared reveal for every bento card, experience card and stacked
+  // project card: a single batched ScrollTrigger instead of one per card.
+  useGSAP(
+    () => {
+      if (reduced) return;
+      gsap.set(".reveal-card", { opacity: 0, y: 40, scale: 0.96 });
+      ScrollTrigger.batch(".reveal-card", {
+        start: "top 88%",
+        once: true,
+        onEnter: (els) => {
+          els.forEach((el) => (el.style.willChange = "transform, opacity"));
+          gsap.to(els, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            stagger: 0.05,
+            duration: 0.6,
+            ease: EASE_IN,
+            overwrite: true,
+            onComplete: () => els.forEach((el) => (el.style.willChange = "")),
+          });
+        },
+      });
+    },
+    { dependencies: [reduced], revertOnUpdate: true }
+  );
+
+  // Layout is re-measured exactly twice: once when the web fonts have loaded
+  // and once when the preloader has gone.
+  useEffect(() => {
+    let cancelled = false;
+    document.fonts?.ready.then(() => !cancelled && ScrollTrigger.refresh());
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  const onPreloaderDone = () => {
+    markPreloaderSeen();
+    setPreloaderDone(true);
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  };
 
   return (
-    <div className={dark ? "dark" : ""}>
-      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0A0A0F] text-slate-900 dark:text-[#F0F0F0] transition-colors duration-300">
-        <Navbar dark={dark} setDark={setDark} activeSection={activeSection} />
-        <main>
-          <Hero />
-          <About />
-          <Experience />
-          <Achievements />
-          <Projects />
-          <Skills />
-          <Leadership />
-          <Education />
-          <Contact />
-        </main>
-        <footer className="border-t border-slate-200 dark:border-[#1E1E2E] py-6 text-center text-xs text-slate-400 dark:text-[#8888AA]">
-          <p>© 2025 Anshum Gupta · <span className="text-cyan-600 dark:text-[#00D4FF]">Engineered from scratch</span>, deployed with intent.</p>
-        </footer>
+    <>
+      {showPreloader && <Preloader onIntro={() => setIntroReady(true)} onDone={onPreloaderDone} />}
+      <Cursor />
+      <ScrollProgress />
 
-        <AnimatePresence>
-          {showTop && (
-            <motion.button
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              initial={{ opacity: 0, scale: 0.8, y: 10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.8, y: 10 }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              className="fixed bottom-8 right-6 z-50 p-3 rounded-full text-white shadow-lg"
-              style={{ background: "linear-gradient(135deg,#00D4FF,#0066FF)" }}
-              aria-label="Back to top"
-            >
-              <ArrowUp size={18} />
-            </motion.button>
-          )}
-        </AnimatePresence>
-      </div>
-    </div>
+      <Navbar />
+      <main>
+        <Hero ready={introReady} />
+        <Marquee />
+        <About />
+        <Services />
+        <Experience />
+        <DevOps />
+        <Projects />
+        <Skills />
+        <Impact />
+        <Process />
+        <Education />
+        <Contact />
+      </main>
+      <Footer />
+    </>
   );
 }

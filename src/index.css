@@ -1,74 +1,461 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap");
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html { scroll-behavior: smooth; }
+@layer base {
+  html {
+    background: theme("colors.cream");
+    scrollbar-color: theme("colors.lineHover") theme("colors.cream");
+  }
+  /* The noise is a small static tile (3% opacity) — no fixed layer. */
+  body {
+    @apply text-ink font-sans;
+    background-color: theme("colors.cream");
+    background-image: url("/noise.png");
+    background-repeat: repeat;
+    font-size: 16px;
+    /* 500 is the lightest weight used for any text */
+    font-weight: 500;
+    line-height: 1.65;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: theme("colors.orange");
+    color: theme("colors.white");
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: theme("colors.cream");
+  }
+  ::-webkit-scrollbar-thumb {
+    background: theme("colors.lineHover");
+    border-radius: 10px;
+  }
 
-body {
-  font-family: "Inter", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Custom cursor replaces the native one — desktop pointers only. */
+  @media (pointer: fine) {
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+      cursor: none !important;
+    }
+  }
 }
 
-/* ── Scrollbar ──────────────────────────── */
-::-webkit-scrollbar       { width: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #00D4FF; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #0066FF; }
+@layer components {
+  /* ── Layout ─────────────────────────────── */
+  .container-x {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  /* The 1px top border marks the boundary between cream and cream2 sections. */
+  .section {
+    position: relative;
+    padding-block: 100px;
+    border-top: 1px solid theme("colors.line");
+  }
+  /* Alternate (cream2) sections carry the same static noise tile as the body. */
+  .section--alt {
+    background-color: theme("colors.cream2");
+    background-image: url("/noise.png");
+    background-repeat: repeat;
+  }
+  @media (min-width: 768px) {
+    .container-x {
+      padding-inline: 40px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .section {
+      padding-block: 160px;
+    }
+  }
 
-/* ── Shimmer text ───────────────────────── */
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.text-shimmer {
-  background: linear-gradient(90deg, #475569 0%, #0f172a 20%, #0099BB 40%, #CC4A10 60%, #0f172a 80%, #475569 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer 4s linear infinite;
-}
-.dark .text-shimmer {
-  background: linear-gradient(90deg, #8888AA 0%, #F0F0F0 20%, #00D4FF 40%, #FF6B35 60%, #F0F0F0 80%, #8888AA 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer 4s linear infinite;
+  /* ── Type scale ─────────────────────────── */
+  .hero-name {
+    @apply font-display uppercase;
+    font-weight: 800;
+    font-size: clamp(56px, 11vw, 168px);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+  }
+  .h2 {
+    @apply font-display;
+    font-weight: 700;
+    font-size: clamp(40px, 6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  /* Colour comes from the Body text component (tone-aware). */
+  .explain {
+    @apply font-sans;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 620px;
+    margin-top: 20px;
+  }
+  @media (min-width: 768px) {
+    .explain {
+      font-size: 18px;
+    }
+  }
+  .label-mono {
+    @apply font-mono uppercase;
+    font-weight: 500;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+  .card-title {
+    @apply font-display;
+    font-weight: 600;
+    font-size: 24px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 2px theme("colors.ink");
+  }
+
+  /* SplitText word masks: leave room for descenders at line-height 1. */
+  .split-word-mask {
+    padding-bottom: 0.14em;
+    margin-bottom: -0.14em;
+  }
+
+  /* ── Bento grid ─────────────────────────── */
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    grid-auto-rows: auto;
+  }
+  @media (min-width: 768px) {
+    .bento {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .bento {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      /* 180px rows that can grow when a tile's content needs it */
+      grid-auto-rows: minmax(180px, auto);
+    }
+  }
+
+  /* The surface (background, border, resting shadow) is set inline by
+     BentoCard. The hover lift uses the `translate` property so it never fights
+     the GSAP-driven `transform` (reveal + tilt) on the same element. */
+  .bento-card {
+    position: relative;
+    isolation: isolate;
+    border-radius: 28px;
+    padding: 28px;
+    overflow: hidden;
+    transition:
+      translate 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  /* Content always sits above the spotlight. */
+  .bento-card > * {
+    position: relative;
+    z-index: 1;
+  }
+  /* Cursor spotlight: --x / --y are set on mousemove (no React re-render).
+     It is painted below the content and masked to the outer 30% of the card,
+     so it never sits behind the text. */
+  .bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+    background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(255, 90, 31, 0.08), transparent 70%);
+    -webkit-mask-image: radial-gradient(closest-side, transparent 70%, #000 100%);
+    mask-image: radial-gradient(closest-side, transparent 70%, #000 100%);
+  }
+  /* !important: these override the inline surface styles on hover only. */
+  @media (hover: hover) {
+    .bento-card:hover {
+      translate: 0 -4px;
+      border-color: theme("colors.orange") !important;
+      box-shadow: 0 16px 40px -16px rgba(255, 90, 31, 0.3) !important;
+    }
+    .bento-card:hover::before {
+      opacity: 1;
+    }
+    /* Dark tiles keep their ink background; only border and glow change. */
+    .bento-card--dark:hover {
+      border-color: rgba(255, 90, 31, 0.5) !important;
+      box-shadow: 0 20px 40px -20px rgba(255, 90, 31, 0.35) !important;
+    }
+  }
+
+  /* Icon circle nudges on tile hover (Services). */
+  .icon-pop {
+    transition: transform 200ms ease;
+  }
+  .group:hover .icon-pop {
+    transform: scale(1.08) rotate(-8deg);
+  }
+
+  /* ── Buttons ────────────────────────────── */
+  .btn {
+    @apply font-sans;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 28px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 15px;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    /* `translate` (not transform) so the lift composes with the magnetic effect */
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease,
+      translate 200ms ease,
+      box-shadow 200ms ease,
+      filter 200ms ease;
+  }
+  /* Shine sweep, once per hover */
+  .btn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    pointer-events: none;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0) 100%);
+    transform: translateX(-120%);
+  }
+  @keyframes btn-shine {
+    from { transform: translateX(-120%); }
+    to { transform: translateX(270%); }
+  }
+  .btn--sm {
+    height: 44px;
+    padding: 0 22px;
+    font-size: 14px;
+  }
+  .btn--xl {
+    height: 72px;
+    padding: 0 clamp(20px, 5vw, 40px);
+    font-size: clamp(15px, 4.4vw, 20px);
+  }
+  .btn--primary {
+    background-color: theme("colors.ink");
+    color: theme("colors.cream");
+  }
+  .btn--secondary {
+    background-color: transparent;
+    border-color: theme("colors.ink");
+    color: theme("colors.ink");
+  }
+  .btn--accent {
+    @apply bg-accent-gradient;
+    color: theme("colors.ink");
+  }
+  .btn__icon {
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+  }
+  @media (hover: hover) {
+    .btn:hover::after {
+      animation: btn-shine 500ms ease-out;
+    }
+    .btn--primary:hover {
+      background-color: theme("colors.orange");
+      color: theme("colors.white");
+      translate: 0 -2px;
+      box-shadow: 0 10px 30px -10px rgba(255, 90, 31, 0.55);
+    }
+    .btn--secondary:hover {
+      background-color: theme("colors.orangeSoft");
+      border-color: theme("colors.orange");
+      color: theme("colors.ink");
+    }
+    .btn--accent:hover {
+      filter: brightness(1.06);
+      translate: 0 -2px;
+    }
+    .btn:hover .btn__icon--arrow {
+      transform: translateX(4px);
+    }
+  }
+
+  /* ── Marquee (CSS only) ─────────────────── */
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee var(--marquee-duration, 20s) linear infinite;
+  }
+  .marquee-track--reverse {
+    animation-direction: reverse;
+  }
+  .marquee-pause:hover .marquee-track {
+    animation-play-state: paused;
+  }
+  @keyframes marquee {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  /* Floating tech cloud (DevOps): duration and delay come from inline vars. */
+  .float-item {
+    animation: float-y var(--float-duration, 4s) ease-in-out var(--float-delay, 0s) infinite alternate;
+  }
+  @keyframes float-y {
+    from { transform: translateY(-6px); }
+    to { transform: translateY(6px); }
+  }
+
+  /* Deployment pipeline nodes light up as the dot passes. */
+  .pipeline-node {
+    transition:
+      transform 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+  .pipeline-node.is-lit {
+    transform: scale(1.1);
+    background-color: theme("colors.orange");
+    border-color: theme("colors.orange");
+    color: theme("colors.ink");
+  }
+
+  /* Odometer digits: a 0–9 strip per digit, moved with yPercent. */
+  .odo-digit {
+    display: inline-block;
+    height: 1em;
+    line-height: 1;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+  .odo-strip {
+    display: block;
+  }
+  .odo-strip > span {
+    display: block;
+    height: 1em;
+    line-height: 1;
+  }
+
+  /* Animated grain on project visuals */
+  .grain {
+    position: absolute;
+    inset: -50%;
+    pointer-events: none;
+    /* the tile itself is only 3% opaque, so the layer is fully opaque */
+    opacity: 1;
+    background-image: url("/noise.png");
+    background-repeat: repeat;
+    animation: grain 0.9s steps(6) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-4%, 3%, 0); }
+    40% { transform: translate3d(3%, -5%, 0); }
+    60% { transform: translate3d(-6%, -2%, 0); }
+    80% { transform: translate3d(5%, 4%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+
+  /* ── Hero bits ──────────────────────────── */
+  .pulse-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: theme("colors.live");
+  }
+  .pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: inherit;
+    animation: pulse-ring 1.8s ease-out infinite;
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.7; }
+    100% { transform: scale(3.2); opacity: 0; }
+  }
+
+  .hero-outline {
+    transition: color 250ms ease;
+  }
+  @media (hover: hover) {
+    .hero-outline:hover {
+      color: theme("colors.orange");
+    }
+  }
+
+  .scroll-line {
+    position: relative;
+    width: 1px;
+    height: 60px;
+    overflow: hidden;
+    background: theme("colors.line");
+  }
+  .scroll-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 40%;
+    background: theme("colors.orange");
+    animation: scroll-line 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+  @keyframes scroll-line {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(250%); }
+  }
+
+  /* Static stand-in for a 3D canvas: while it loads, on small or low-power
+     devices, and if WebGL is unavailable. */
+  .scene-fallback {
+    width: min(60%, 320px);
+    aspect-ratio: 1;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 35%, rgba(255, 178, 63, 0.7), rgba(255, 90, 31, 0.5) 45%, rgba(255, 90, 31, 0) 72%);
+  }
 }
 
-/* ── Dot grid ───────────────────────────── */
-.dot-grid { background-image: radial-gradient(circle, rgba(0,0,0,0.10) 1px, transparent 1px); background-size: 28px 28px; }
-.dark .dot-grid { background-image: radial-gradient(circle, #1E1E2E 1px, transparent 1px); }
-
-/* ── Glass card ─────────────────────────── */
-.glass-card {
-  background: rgba(255,255,255,0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+/* Reduced motion: no looping CSS animation, no hover motion. */
+@media (prefers-reduced-motion: reduce) {
+  .grain,
+  .pulse-dot::after,
+  .scroll-line::after,
+  .marquee-track,
+  .float-item,
+  .btn:hover::after {
+    animation: none;
+  }
+  .icon-pop,
+  .bento-card,
+  .btn,
+  .btn__icon,
+  .pipeline-node {
+    transition: none;
+  }
 }
-.dark .glass-card {
-  background: rgba(18,18,26,0.85);
-  border: 1px solid #1E1E2E;
-  box-shadow: none;
-}
-
-/* ── Glow CTA ───────────────────────────── */
-@keyframes glow-pulse {
-  0%,100% { box-shadow: 0 0 10px rgba(0,212,255,0.25); }
-  50%     { box-shadow: 0 0 28px rgba(0,212,255,0.55), 0 0 55px rgba(0,212,255,0.2); }
-}
-.glow-pulse { animation: glow-pulse 2.5s ease-in-out infinite; }
-
-/* ── Orbit ──────────────────────────────── */
-@keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-.orbit         { animation: orbit 18s linear infinite; }
-.orbit-reverse { animation: orbit 25s linear infinite reverse; }
-
-/* ── Code font ──────────────────────────── */
-.font-code { font-family: "JetBrains Mono", "Fira Code", monospace; }
