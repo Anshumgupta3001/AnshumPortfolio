@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import PDFDocument from "pdfkit";
-import { CONTACT, EDUCATION } from "../src/data/content.js";
+import { CONTACT, EDUCATION, UPWORK_URL } from "../src/data/content.js";
 
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "Anshum-Gupta-Resume.pdf");
 
@@ -135,7 +135,9 @@ function heading(text) {
   gap(9);
   body(BOLD, 10.5, ORANGE).text(text.toUpperCase(), LEFT, doc.y, { characterSpacing: 0.8, lineGap: LINE_GAP });
   const y = doc.y + 1;
-  doc.moveTo(LEFT, y).lineTo(LEFT + WIDTH, y).lineWidth(0.5).strokeColor(ORANGE).stroke();
+  // Every section rule: 1pt, orange. save/restore keeps the stroke state from
+  // leaking into (or being changed by) the text drawn around it.
+  doc.save().moveTo(LEFT, y).lineTo(LEFT + WIDTH, y).lineWidth(1).strokeOpacity(1).strokeColor(ORANGE).stroke().restore();
   doc.y = y + 6;
 }
 
@@ -161,6 +163,7 @@ const contactParts = [
   { text: CONTACT.phone, link: `tel:${CONTACT.phone.replace(/[^+\d]/g, "")}` },
   { text: display(CONTACT.linkedin), link: CONTACT.linkedin },
   { text: display(CONTACT.github), link: CONTACT.github },
+  { text: "Upwork", link: UPWORK_URL },
 ];
 // The contact line must stay on one line: start at 8.5pt and shrink only as
 // far as needed for the full line to fit the page width.

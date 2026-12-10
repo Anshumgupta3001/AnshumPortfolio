@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Download, Menu, X } from "lucide-react";
 import Button from "../ui/Button";
 import { gsap, ScrollTrigger, useGSAP } from "../../lib/gsap";
 import { handleAnchorClick, startScroll, stopScroll } from "../../lib/lenis";
 import { scramble } from "../../lib/scramble";
 import { EASE_IN, EASE_SCRUB } from "../../lib/theme";
 import useReducedMotion from "../../hooks/useReducedMotion";
-import { NAV, PROFILE } from "../../data/content";
+import { NAV, PROFILE, RESUME_FILENAME, RESUME_URL } from "../../data/content";
+
+// Shared by every résumé link: opens in a new tab and downloads under a fixed name.
+const RESUME_LINK = { href: RESUME_URL, download: RESUME_FILENAME, target: "_blank", rel: "noopener" };
 
 const CLIP_CLOSED = "circle(0% at 100% 0%)";
 const CLIP_OPEN = "circle(150% at 100% 0%)";
@@ -97,12 +100,12 @@ export default function Navbar() {
       {/* The only element on the site that uses backdrop-filter. */}
       <nav
         ref={bar}
-        className="fixed top-5 left-0 right-0 z-[70] mx-auto w-[calc(100%-40px)] max-w-[960px] h-16 rounded-full border border-line flex items-center justify-between pl-6 pr-2.5"
+        className="fixed top-5 left-0 right-0 z-[70] mx-auto w-[calc(100%-40px)] max-w-[1080px] h-16 rounded-full border border-line flex items-center justify-between pl-6 pr-2.5"
         style={{ background: "rgba(246,243,238,0.78)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" }}
       >
         <Logo onClick={(e) => go(e, "#top")} />
 
-        <ul className="hidden min-[900px]:flex items-center gap-6">
+        <ul className="hidden min-[900px]:flex items-center gap-5 min-[1100px]:gap-6">
           {NAV.links.map((link) => {
             const isActive = active === link.href.slice(1);
             return (
@@ -130,6 +133,18 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          {/* Résumé: full button on wide screens, icon-only where the bar is tight. */}
+          <Button variant="secondary" size="sm" icon="download" {...RESUME_LINK} className="hidden min-[1100px]:inline-flex px-[18px]">
+            {NAV.resume.label}
+          </Button>
+          <a
+            {...RESUME_LINK}
+            aria-label={NAV.resume.menuLabel}
+            data-cursor="link"
+            className="hidden min-[900px]:max-[1099px]:flex w-11 h-11 rounded-full border border-ink text-ink items-center justify-center transition-colors duration-200 hover:bg-orangeSoft hover:border-orange"
+          >
+            <Download size={16} aria-hidden="true" />
+          </a>
           <Button variant="primary" size="sm" href={NAV.cta.href} className="hidden min-[900px]:inline-flex">
             {NAV.cta.label}
           </Button>
@@ -176,6 +191,15 @@ export default function Navbar() {
               </a>
             </li>
           ))}
+          <li className="overflow-hidden mt-6">
+            <a
+              {...RESUME_LINK}
+              className="menu-link inline-flex items-center gap-2.5 font-display font-semibold text-[22px] leading-[1.3] text-cream transition-colors duration-200 hover:text-orange"
+            >
+              {NAV.resume.menuLabel}
+              <Download size={18} aria-hidden="true" />
+            </a>
+          </li>
         </ul>
       </div>
     </div>

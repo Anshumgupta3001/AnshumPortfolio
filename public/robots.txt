@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://anshum-portfolio.vercel.app/sitemap.xml

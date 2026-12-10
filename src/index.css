@@ -269,6 +269,11 @@
     border-color: theme("colors.ink");
     color: theme("colors.ink");
   }
+  /* Secondary button on a dark surface: cream outline (hover is unchanged). */
+  .btn--secondary.btn--on-dark {
+    border-color: theme("colors.cream");
+    color: theme("colors.cream");
+  }
   .btn--accent {
     @apply bg-accent-gradient;
     color: theme("colors.ink");

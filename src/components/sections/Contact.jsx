@@ -9,7 +9,7 @@ import { GithubIcon, LinkedinIcon } from "../ui/BrandIcons";
 import { gsap, SplitText, useGSAP } from "../../lib/gsap";
 import useReducedMotion from "../../hooks/useReducedMotion";
 import { EASE_IN } from "../../lib/theme";
-import { CONTACT, CONTACT_ITEMS, CONTACT_SECTION } from "../../data/content";
+import { CONTACT, CONTACT_ITEMS, CONTACT_SECTION, RESUME_FILENAME, RESUME_URL, UPWORK_URL } from "../../data/content";
 
 const ContactScene = lazy(() => import("../three/ContactScene"));
 const ICONS = { Mail, Phone, Linkedin: LinkedinIcon, Github: GithubIcon };
@@ -109,9 +109,15 @@ export default function Contact() {
 
         <Body className="contact-fade explain !mt-8 mx-auto">{CONTACT_SECTION.explanation}</Body>
 
-        <div className="contact-fade mt-10">
+        <div className="contact-fade mt-10 flex flex-wrap items-center justify-center gap-3">
           <Button variant="accent" size="xl" icon="copy" onClick={onCopy} aria-label={`${CONTACT_SECTION.copyHint}: ${CONTACT.email}`}>
             {CONTACT.email}
+          </Button>
+          <Button variant="secondary" href={RESUME_URL} download={RESUME_FILENAME} icon="download" target="_blank" rel="noopener">
+            {CONTACT_SECTION.resumeLabel}
+          </Button>
+          <Button variant="accent" href={UPWORK_URL} icon="arrow" rel="noopener">
+            {CONTACT_SECTION.upworkLabel}
           </Button>
         </div>
 

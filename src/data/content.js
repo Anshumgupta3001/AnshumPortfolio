@@ -5,6 +5,7 @@
 // browsers and hosting caches never serve an old copy.
 export const RESUME_URL = "/Anshum-Gupta-Resume.pdf?v=2026-12";
 export const RESUME_FILENAME = "Anshum-Gupta-Resume.pdf";
+export const UPWORK_URL = "https://www.upwork.com/freelancers/~0148025d873afeab51";
 
 // ── Contact (copied unchanged from the original site) ─────────────────────
 export const CONTACT = {
@@ -81,6 +82,7 @@ export const NAV = {
     { label: "Contact", href: "#contact" },
   ],
   cta: { label: "Let's talk", href: "#contact" },
+  resume: { label: "Résumé", menuLabel: "Download résumé" },
   openMenu: "Open menu",
   closeMenu: "Close menu",
 };
@@ -104,6 +106,7 @@ export const MARQUEE_SEPARATOR = "✦";
 
 // ── (01) About ────────────────────────────────────────────────────────────
 export const ABOUT = {
+  resumeLink: "Download my résumé →",
   number: "01",
   label: "About",
   heading: "Engineer by craft, builder by instinct.",
@@ -175,9 +178,60 @@ export const SERVICES = {
   ],
 };
 
-// ── (03) Experience ───────────────────────────────────────────────────────
-export const EXPERIENCE = {
+// ── (03) Packages ─────────────────────────────────────────────────────────
+// Every "Start this project" button links to UPWORK_URL.
+export const PACKAGES = {
   number: "03",
+  label: "Packages",
+  heading: "Ready-to-start packages.",
+  explanation: "Fixed-scope projects with clear deliverables — pick one, or tell me what you need and I'll quote it.",
+  pricePrefix: "from",
+  popularLabel: "Most popular",
+  cta: "Start this project",
+  bulletMarker: "→",
+  items: [
+    {
+      title: "AI Chatbot on Your Documents (RAG)",
+      price: "$150",
+      delivery: "5–14 days",
+      popular: false,
+      bullets: [
+        "Chat grounded in your PDFs, docs or site",
+        "Source citations, no made-up answers",
+        "Web page or embeddable widget",
+        "Deployed securely",
+      ],
+    },
+    {
+      title: "AI Features in Your Web App",
+      price: "$50",
+      delivery: "2–7 days",
+      popular: true,
+      bullets: [
+        "OpenAI, Gemini or Claude integration",
+        "Summaries, classification, extraction",
+        "Streaming, loading & error handling",
+        "API keys kept server-side",
+      ],
+    },
+    {
+      title: "Deploy Your App on AWS",
+      price: "$60",
+      delivery: "2–5 days",
+      popular: false,
+      bullets: [
+        "AWS EC2 + Nginx + Docker/PM2",
+        "Custom domain, Cloudflare & SSL",
+        "CI/CD auto-deploy (optional)",
+        "Handover docs",
+      ],
+    },
+  ],
+};
+
+// ── (04) Experience ───────────────────────────────────────────────────────
+export const EXPERIENCE = {
+  number: "04",
   label: "Experience",
   heading: "Where I've built things.",
   explanation: "From an AI outbound startup to a full ERP and a Shopify agency — here's the path.",
@@ -258,9 +312,9 @@ export const EXPERIENCE = {
   ],
 };
 
-// ── (04) Cloud & DevOps ───────────────────────────────────────────────────
+// ── (05) Cloud & DevOps ───────────────────────────────────────────────────
 export const DEVOPS = {
-  number: "04",
+  number: "05",
   label: "Cloud & DevOps",
   heading: "Built, shipped and hosted.",
   explanation: "I don't stop at code — I deploy and run production apps on AWS, from server setup to domains, SSL and CI/CD.",
@@ -292,11 +346,11 @@ export const DEVOPS = {
   },
 };
 
-// ── (05) Selected work ────────────────────────────────────────────────────
+// ── (06) Selected work ────────────────────────────────────────────────────
 // Set `image` to a path like "/work/gtmvantage.jpg" (file in public/work/) to
 // replace the generated gradient panel with a screenshot.
 export const WORK = {
-  number: "05",
+  number: "06",
   label: "Selected work",
   heading: "Selected work.",
   explanation: "Products I've built — the problem, what I built and the impact.",
@@ -477,10 +531,10 @@ export const WORK = {
   },
 };
 
-// ── (06) Skills ───────────────────────────────────────────────────────────
+// ── (07) Skills ───────────────────────────────────────────────────────────
 // The first group is the large "AI & LLM toolkit" tile; E-commerce goes last.
 export const SKILLS = {
-  number: "06",
+  number: "07",
   label: "Skills",
   heading: "My toolkit.",
   explanation: "The languages, frameworks and platforms I use to ship — AI first, full stack always.",
@@ -535,9 +589,9 @@ export const SKILLS = {
   ],
 };
 
-// ── (07) Impact ───────────────────────────────────────────────────────────
+// ── (08) Impact ───────────────────────────────────────────────────────────
 export const IMPACT = {
-  number: "07",
+  number: "08",
   label: "Impact",
   heading: "Numbers that matter.",
   explanation: "A quick snapshot of what I've delivered so far.",
@@ -551,9 +605,9 @@ export const IMPACT = {
   ],
 };
 
-// ── (08) Process ──────────────────────────────────────────────────────────
+// ── (09) Process ──────────────────────────────────────────────────────────
 export const PROCESS = {
-  number: "08",
+  number: "09",
   label: "Process",
   heading: "How I work.",
   explanation: "A clear, transparent process so you always know what's happening.",
@@ -565,21 +619,61 @@ export const PROCESS = {
   ],
 };
 
-// ── (09) Education ────────────────────────────────────────────────────────
+// ── (10) Education ────────────────────────────────────────────────────────
 export const EDUCATION_SECTION = {
-  number: "09",
+  number: "10",
   label: "Education",
   heading: "Education.",
   explanation: "Where my foundations come from.",
 };
 
-// ── (10) Contact ──────────────────────────────────────────────────────────
+// ── (11) FAQ ──────────────────────────────────────────────────────────────
+export const FAQ = {
+  number: "11",
+  label: "FAQ",
+  heading: "Questions clients ask.",
+  explanation: "Quick answers before we talk.",
+  items: [
+    {
+      question: "How do we start?",
+      answer:
+        "Send me a message on Upwork or email with what you want to build. I'll reply with a clear plan, timeline and estimate — usually within a few hours.",
+    },
+    {
+      question: "Do you work hourly or fixed price?",
+      answer: "Both. Small, well-defined tasks work best as fixed price; ongoing or evolving work works best hourly.",
+    },
+    {
+      question: "Which AI models do you work with?",
+      answer:
+        "OpenAI, Claude and Gemini. I recommend the most cost-effective model for your use case and keep API keys secure on the server.",
+    },
+    {
+      question: "Can you work with my existing codebase?",
+      answer:
+        "Yes. I regularly add features to existing Next.js, React and Node.js apps, keeping changes clean and matching your code style.",
+    },
+    {
+      question: "Do you handle deployment?",
+      answer:
+        "Yes — I deploy and host apps on AWS with Docker, Nginx, Cloudflare and SSL, and hand over documentation so you're never stuck.",
+    },
+    {
+      question: "How do you keep me updated?",
+      answer: "Regular progress updates, often as short video walkthroughs, so you always see exactly where things stand.",
+    },
+  ],
+};
+
+// ── (12) Contact ──────────────────────────────────────────────────────────
 export const CONTACT_SECTION = {
-  number: "10",
+  number: "12",
   label: "Contact",
   headingLines: ["Let's build", "something great."],
   explanation:
     "Have an AI product, SaaS or Shopify app in mind? I'm available for freelance and contract work — let's talk.",
+  resumeLabel: "Download résumé",
+  upworkLabel: "Hire me on Upwork",
   copyHint: "Copy email address",
   copied: "Copied ✓",
 };
@@ -587,6 +681,8 @@ export const CONTACT_SECTION = {
 export const CURSOR = { view: "VIEW" };
 
 export const FOOTER = {
+  resumeLabel: "Résumé",
+  upworkLabel: "Upwork",
   backToTop: "Back to top ↑",
   wordmark: "ANSHUM",
 };

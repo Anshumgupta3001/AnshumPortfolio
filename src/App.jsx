@@ -7,6 +7,7 @@ import Hero from "./components/sections/Hero";
 import Marquee from "./components/sections/Marquee";
 import About from "./components/sections/About";
 import Services from "./components/sections/Services";
+import Packages from "./components/sections/Packages";
 import Experience from "./components/sections/Experience";
 import DevOps from "./components/sections/DevOps";
 import Projects from "./components/sections/Projects";
@@ -14,6 +15,7 @@ import Skills from "./components/sections/Skills";
 import Impact from "./components/sections/Impact";
 import Process from "./components/sections/Process";
 import Education from "./components/sections/Education";
+import Faq from "./components/sections/Faq";
 import Contact from "./components/sections/Contact";
 import Footer from "./components/sections/Footer";
 import { gsap, ScrollTrigger, useGSAP } from "./lib/gsap";
@@ -138,6 +140,7 @@ export default function App() {
         <Marquee />
         <About />
         <Services />
+        <Packages />
         <Experience />
         <DevOps />
         <Projects />
@@ -145,6 +148,7 @@ export default function App() {
         <Impact />
         <Process />
         <Education />
+        <Faq />
         <Contact />
       </main>
       <Footer />

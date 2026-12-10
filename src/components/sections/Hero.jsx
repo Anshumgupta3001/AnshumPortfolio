@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { lazy, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "../ui/Button";
 import CanvasFrame from "../three/CanvasFrame";
@@ -6,7 +7,7 @@ import { rafThrottle } from "../../lib/raf";
 import { EASE_IN, EASE_SCRUB } from "../../lib/theme";
 import useIsTouch from "../../hooks/useIsTouch";
 import useReducedMotion from "../../hooks/useReducedMotion";
-import { HERO, PROFILE, ROLES } from "../../data/content";
+import { HERO, PROFILE, ROLES, UPWORK_URL } from "../../data/content";
 
 const HeroScene = lazy(() => import("../three/HeroScene"));
 
@@ -151,10 +152,17 @@ export default function Hero({ ready }) {
 
       <div className="container-x relative z-10 flex-1 flex flex-col justify-center">
         <div className="hero-parallax max-w-[760px] max-md:bg-[rgba(246,243,238,0.88)] max-md:rounded-[20px] max-md:p-5">
-          <p className="hero-fade inline-flex items-center gap-2.5 bg-card border border-line rounded-full pl-3.5 pr-4 py-2 font-mono text-[12px] text-ink leading-none">
+          <a
+            href={UPWORK_URL}
+            target="_blank"
+            rel="noopener"
+            data-cursor="link"
+            className="hero-fade inline-flex items-center gap-2.5 bg-card border border-line rounded-full pl-3.5 pr-3 py-2 font-mono text-[12px] text-ink leading-none transition-colors duration-200 hover:border-orange"
+          >
             <span className="pulse-dot" />
             {HERO.chip}
-          </p>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
 
           <h1 className="hero-name mt-7" aria-label={PROFILE.name}>
             <span className="block overflow-hidden py-[0.05em] -my-[0.05em]" aria-hidden="true">

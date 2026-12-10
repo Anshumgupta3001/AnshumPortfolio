@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Mail } from "lucide-react";
+import { Briefcase, Mail } from "lucide-react";
 import Magnetic from "../ui/Magnetic";
 import { Body } from "../ui/Text";
 import { ToneContext } from "../ui/Tone";
@@ -9,12 +9,12 @@ import { handleAnchorClick, scrollTo } from "../../lib/lenis";
 import { scramble } from "../../lib/scramble";
 import useReducedMotion from "../../hooks/useReducedMotion";
 import { EASE_IN } from "../../lib/theme";
-import { CONTACT_ITEMS, FOOTER, NAV, PROFILE } from "../../data/content";
+import { CONTACT_ITEMS, FOOTER, NAV, PROFILE, RESUME_FILENAME, RESUME_URL, UPWORK_URL } from "../../data/content";
 
 const LINK = "font-sans font-semibold text-[14px] text-creamMuted hover:text-orange transition-colors duration-200";
-const ICONS = { Mail, Linkedin: LinkedinIcon, Github: GithubIcon };
+const ICONS = { Mail, Linkedin: LinkedinIcon, Github: GithubIcon, Briefcase };
 // Email, LinkedIn and GitHub get an icon button; the phone number stays in Contact.
-const SOCIALS = CONTACT_ITEMS.filter((item) => ICONS[item.icon]);
+const SOCIALS = [...CONTACT_ITEMS.filter((item) => ICONS[item.icon]), { icon: "Briefcase", label: FOOTER.upworkLabel, href: UPWORK_URL }];
 
 export default function Footer() {
   const root = useRef(null);
@@ -55,6 +55,19 @@ export default function Footer() {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href={RESUME_URL}
+                download={RESUME_FILENAME}
+                target="_blank"
+                rel="noopener"
+                onMouseEnter={(e) => scramble(e.currentTarget)}
+                data-cursor="link"
+                className={`inline-block ${LINK}`}
+              >
+                {FOOTER.resumeLabel}
+              </a>
+            </li>
           </ul>
         </nav>
 

@@ -7,7 +7,7 @@ import { Body, Label, Meta, Title } from "../ui/Text";
 import { gsap, useGSAP } from "../../lib/gsap";
 import useReducedMotion from "../../hooks/useReducedMotion";
 import { EASE_IN } from "../../lib/theme";
-import { ABOUT, PROFILE } from "../../data/content";
+import { ABOUT, PROFILE, RESUME_FILENAME, RESUME_URL } from "../../data/content";
 
 const IST = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -61,6 +61,17 @@ export default function About() {
                 {p}
               </Body>
             ))}
+            <Body
+              as="a"
+              href={RESUME_URL}
+              download={RESUME_FILENAME}
+              target="_blank"
+              rel="noopener"
+              data-cursor="link"
+              className="self-start mt-5 !font-semibold underline underline-offset-4 transition-colors duration-200 hover:text-orange"
+            >
+              {ABOUT.resumeLink}
+            </Body>
           </BentoCard>
 
           {/* B — photo */}
